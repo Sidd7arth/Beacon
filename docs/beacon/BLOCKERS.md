@@ -1,0 +1,20 @@
+# Blockers and approval register
+
+Updated 2026-12-27 IST. R1 accepted. R2 live gate blocked. Production and third-party access remain unverified. The owner deferred source clearance. No acceptance requirement or roadmap dependency changed.
+
+| ID | Earliest impact | Blocking fact or uncertainty | Resolution and evidence | Work still possible |
+| --- | --- | --- | --- | --- |
+| B01 | R3 | R1 accepted. R2 live collection proof remains open | Close R2.5 with documented authorization, incremental live ingestion and replay evidence. Owner then decides whether to request R3 | Roadmap 2 fixtures passed |
+| B02 | Local development | The system default on the original Windows workstation was Node 22. The project requires Node 24 | Use [Node 24 and npm 11](../../README.md). The owner authorized the initial Git history on 2026-12-27 | Local builds and tests passed with Node 24 |
+| B03 | R3 and production | Local PostgreSQL 17 passed. Its pgvector extension was unavailable. Production credentials and connectivity unverified | Verify extension and rights before R3. Operator creates their own local owner with npm run setup:local | R1 requires no extension or external database |
+| B04 | R2 | No clearance to collect and retain data for a named scope. Stack Exchange has a gated metadata adapter | Record permission, scope, approved fields, retention, quota, attribution and reconciliation conditions. Execute the [live procedure](ROADMAP-02-EVIDENCE.md). GitHub, HN and YC RFS require separate decisions and adapter work once cleared | Fixture validation passed. R2.5 stays blocked |
+| B05 | R2 | Reddit commercial agreement, X entitlement/credits and Product Hunt exception absent | Verify written rights, approved budget if applicable, token scope and deletion rehearsal separately | Truthful blocked registry entries. These platforms need not all be live to prove R2 |
+| B06 | R3–R7 | No measured local capacity, approved runtime model, embedding space or hosted transfer | Owner approves processors and cost where relevant. Record capability, measured evaluation, dimensions, rights and configuration | Simulated transport and deterministic rules. Live model claims remain blocked |
+| B07 | R4 | Search, publisher and market provider rights, freshness and retention unverified | Verify coverage, license, exchange timestamps, rates and historical rights. Use permitted primary references where possible | Test adapters and arithmetic. Mark missing financial data unavailable |
+| B08 | R5–R9 | No evidence of two cleared demand platforms, actual buyer proof or customer validation | Verify independent provenance and buyer statement on a real candidate. Separate actual human evidence from technical tests | Zero is valid. Fixture coverage proves logic only. No claim of live qualification |
+| B09 | R5 | No approved sandbox capacity, real external test target or human outreach | Demonstrate local isolation. Require separate owner approval for external effects | Desk research and explicit blocked validation states |
+| B10 | R6–R8 | Owner profile, exact caps and final rubric defaults unconfirmed | Review score and ranking defaults with blueprint. Provide optional profile privately for personalized activation. Only authorized budget changes permit spend | Overall and Balanced can operate without profile. Paid allowance stays zero |
+| B11 | R7 | No notification destinations or sending approval | Approve provider, recipient, credentials and allowed content separately | Dashboard storage and simulated delivery tests |
+| B12 | R9 | Always-on host, database capacity, backup location, operational objectives and release environment unverified | Operator approves topology, backup rights and targets. Verify isolated restore and full release evidence | Local hardening. Production deployment remains a separate decision |
+
+Update this register with owner, resolution date, safe evidence reference and affected gate when each blocker changes. Do not paste tokens, connection strings, private agreements or personal evidence into source control. No purchases, accounts, credentials or external messages are requested for this blueprint.
