@@ -1,0 +1,47 @@
+{
+  "name": "beacon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "setup:local": "node scripts/setup.ts",
+    "db:migrate": "node --env-file-if-exists=.local/migrate.env scripts/migrate.ts",
+    "dev": "node scripts/web.ts dev",
+    "start": "node scripts/web.ts start",
+    "worker": "node --env-file-if-exists=.local/worker.env workers/main.ts",
+    "worker:start": "node --env-file-if-exists=.local/worker.env dist/workers/main.js",
+    "build": "tsc -p tsconfig.worker.json && next build --webpack",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "lint": "eslint src tests scripts workers *.ts",
+    "format:check": "prettier --check src workers tests scripts *.ts *.json *.mjs",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:live": "node --env-file-if-exists=.local/worker.env scripts/check-live-source.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "pg": "8.23.1",
+    "pg-boss": "12.43.0",
+    "argon2": "0.45.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/pg": "8.23.1",
+    "typescript": "6.0.3",
+    "eslint": "10.17.0",
+    "typescript-eslint": "8.77.0",
+    "prettier": "3.10.3",
+    "vitest": "5.1.2",
+    "@playwright/test": "1.66.1",
+    "@eslint/js": "10.0.1"
+  }
+}
