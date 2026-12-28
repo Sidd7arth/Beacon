@@ -117,7 +117,7 @@ export function checkRoute(value: unknown) {
   return { state: "ready", route, ids } as const;
 }
 
-const batch = z.strictObject({
+export const embeddingBatch = z.strictObject({
   items: z.array(
     z.strictObject({ id, space, vector: z.array(z.number().finite()) }),
   ),
@@ -131,7 +131,7 @@ export function validateEmbeddings(currentContext: unknown, response: unknown) {
   if (decision.state === "blocked") return decision;
   const { route, ids } = decision;
   if (route.operation !== "embedding") return blocked("embedding_required");
-  const parsed = batch.safeParse(response);
+  const parsed = embeddingBatch.safeParse(response);
   if (!parsed.success) return blocked("invalid_output");
   const { items, usage } = parsed.data;
   if (items.length !== ids.length) return blocked("id_mismatch");
