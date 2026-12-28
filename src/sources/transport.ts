@@ -4,6 +4,30 @@ import { BlockList, isIP } from "node:net";
 import { Readable } from "node:stream";
 import { SourceError } from "./contract.ts";
 
+const maxBytes = 1024 * 1024;
+
+export async function readJson(response: Response): Promise<unknown> {
+  const reader = response.body?.getReader();
+  if (!reader) throw new SourceError("invalid_response");
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  for (;;) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    bytes += chunk.value.length;
+    if (bytes > maxBytes) {
+      await reader.cancel();
+      throw new SourceError("invalid_response");
+    }
+    chunks.push(chunk.value);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw new SourceError("invalid_response");
+  }
+}
+
 // Only global unicast answers are eligible. Treat special-purpose ranges
 // conservatively, including embedded IPv4 and transition mechanisms.
 // Node also compares IPv4 addresses as IPv4-mapped IPv6. Keep the families
@@ -50,12 +74,14 @@ export function publicAnswers(addresses: string[]) {
 
 // Use the validated answer directly in the TLS connection, retaining hostname
 // verification. Never reuse a socket or follow redirects to a different host.
-export async function requestStackExchange(url: URL, init: RequestInit) {
-  if (
-    url.origin !== "https://api.stackexchange.com" ||
-    url.username ||
-    url.password
-  )
+export function requestStackExchange(url: URL, init: RequestInit) {
+  return request("https://api.stackexchange.com", url, init);
+}
+export function requestGitHub(url: URL, init: RequestInit) {
+  return request("https://api.github.com", url, init);
+}
+async function request(origin: string, url: URL, init: RequestInit) {
+  if (url.origin !== origin || url.username || url.password)
     throw new SourceError("invalid_response");
   return new Promise<Response>((resolve, reject) => {
     get(
@@ -91,9 +117,16 @@ export async function requestStackExchange(url: URL, init: RequestInit) {
           return;
         }
         const headers = new Headers();
-        for (const name of ["content-type", "retry-after"] as const) {
+        for (const name of [
+          "content-type",
+          "retry-after",
+          "link",
+          "x-ratelimit-remaining",
+          "x-ratelimit-reset",
+        ] as const) {
           const value = res.headers[name];
-          if (value) headers.set(name, value);
+          if (value)
+            headers.set(name, Array.isArray(value) ? value.join(", ") : value);
         }
         if (status !== 200 && status !== 400) {
           res.destroy();
