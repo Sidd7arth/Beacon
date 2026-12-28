@@ -35,6 +35,7 @@ export function describe(id: SourceId, access: Access, configured: boolean) {
 }
 
 export const scopePattern = /^[a-z0-9][a-z0-9.+#-]{0,34}$/;
+export const githubScope = "microsoft/vscode";
 export const nativeId = z.string().regex(/^[1-9]\d{0,15}$/);
 export const reference = z
   .strictObject({
@@ -54,6 +55,8 @@ export type Page = z.infer<typeof pageSchema>;
 export interface Connector {
   kind: "fixture" | "live";
   namespace: string;
+  initialWindowSeconds?: number;
+  recheckLimit?: number;
   fetchPage(input: {
     scope: string;
     from: number;

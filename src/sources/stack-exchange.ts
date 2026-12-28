@@ -5,7 +5,7 @@ import {
   scopePattern,
   type Connector,
 } from "./contract.ts";
-import { requestStackExchange } from "./transport.ts";
+import { requestStackExchange, readJson } from "./transport.ts";
 
 const origin = "https://api.stackexchange.com";
 const responseSchema = z.object({
@@ -26,29 +26,6 @@ const errorSchema = z.object({
   error_id: z.int(),
   backoff: z.int().nonnegative().max(2147483647).optional(),
 });
-const maxBytes = 1024 * 1024;
-
-async function readJson(response: Response): Promise<unknown> {
-  const reader = response.body?.getReader();
-  if (!reader) throw new SourceError("invalid_response");
-  const chunks: Uint8Array[] = [];
-  let bytes = 0;
-  for (;;) {
-    const chunk = await reader.read();
-    if (chunk.done) break;
-    bytes += chunk.value.length;
-    if (bytes > maxBytes) {
-      await reader.cancel();
-      throw new SourceError("invalid_response");
-    }
-    chunks.push(chunk.value);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    throw new SourceError("invalid_response");
-  }
-}
 
 export function stackExchange(
   fetcher?: typeof fetch,
