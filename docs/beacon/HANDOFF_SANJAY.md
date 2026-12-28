@@ -2,7 +2,7 @@
 
 [Shared plan and file ownership](PARALLEL_WORK.md) · [Friend's progress](HANDOFF_FRIEND.md) · [Status](STATUS.md) · [Blockers](BLOCKERS.md)
 
-You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 through A5 are complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
+You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 through A6 are complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
 
 ## Original A1 prompt · completed
 
@@ -24,11 +24,48 @@ After receiving B's changes and handoff, compare the actual changed paths, resol
 
 ## Progress · A writes here
 
+### A6 · offline pipeline evaluation
+
+2026-12-28 IST · `feat/Sanjay` · A5 pushed and verified at `5a2eb88`. A6 completed locally on that base. See [frozen labels](../../tests/unit/product/evaluation/fixtures.ts), [JSON report generator](../../tests/unit/product/evaluation/report.ts) and [regression tests](../../tests/unit/product/evaluation/evaluation.test.ts). No runtime or shared configuration changes.
+
+**Resume point.** Stop after A6. If further offline work is requested, start with A3's handling of explicit actors outside “I/we” and separating a consequence from its cause. Develop on new examples. Keep `freight-v1` as a regression baseline, document any route and result changes and reserve fresh unseen cases for remeasurement. Keep A4 merges under review. Do not begin R4 or enable providers.
+
+**Reproduce.** On Node 24 run `node tests/unit/product/evaluation/report.ts` from the repo root for the measured JSON, then `npm exec --offline -- vitest run tests/unit/product/evaluation`. There is no `test:evaluation` npm script yet. The fixture file was frozen before evaluation (Git blob `cfd7c10`). Tests pin the label digest and check for repeated full texts against the existing top-level A1–A5 product tests. The author knew the grammar. These small synthetic cases give no estimate of deployed model quality or real customer demand.
+
+**Offline results.** The 40 synthetic texts cover 15 individual reports, 12 English pairs and one separate YC reference. Routes were `synthetic-text-v1`, `offline-english-v1`, `offline-clusters-v1` and `offline-candidates-v1`. No provider or live source data was used. Every suggested link went through a simulated review without aliases or labels. Research measures whether a new initial research intent appeared.
+
+| Task | Cases | TP | FP | TN | FN | Abstained | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| English firsthand problem or need | 13 | 5 | 0 | 3 | 0 | 5 | 5/5 | 5/6 |
+| Spanish probes on the English route | 2 | 0 | 0 | 0 | 0 | 2 | Undefined | 0/1 |
+| English link suggestions | 12 | 5 | 0 | 3 | 2 | 2 | 5/5 | 5/8 |
+| English initial research from pairs | 12 | 2 | 0 | 7 | 3 | 0 | 2/2 | 2/5 |
+
+The four confusion counts cover explicit decisions only. Recall includes all labeled positives, including abstentions. One pair had insufficient context for a binary link label and correctly went to review. The test suite pins the measured errors, so passing tests do not imply perfect extraction or matching.
+
+- Four of six positive English reports matched every expected field and signal. `freeform` went to review. In `compound`, A3 included a consequence inside the barrier and missed the separate consequence. The exact citations still resolved. Hostile, negated, promotional, indirect and missing-actor reports produced no clusters or research.
+- No false merge occurred. `synonym` and `paraphrase` were separated on job and barrier wording respectively. In `upstream`, an unsupported actor prevented comparison. Those three misses also explain the missed research intents. Repeated incidents, repeated contributors and uncertain identity added no second account.
+- Both drafts survived replay without repeat work. Copies added no support. Splits and withdrawals invalidated the drafts. The YC reference added zero demand votes, prompted initial research only after a reviewed question and was retired on withdrawal.
+
+**Verification on Windows at 12:14–12:15 IST with Node 24.24.0 and npm 11.21.3 offline**
+
+| Check | Observed result |
+| --- | --- |
+| Report command and `vitest run tests/unit/product/evaluation` | Reproducible JSON and 29 passing tests |
+| `npm exec --offline -- vitest run tests/unit/product` and `npm run test:unit` | 173 product tests and 184 total unit tests passed |
+| `npm run typecheck`, `npm run lint`, `npm run build` | Passed for web and worker targets |
+| `npm run format:check` | Failed on 46 unchanged CRLF files. Default Prettier passed on A6 files. Project paths passed with `--end-of-line auto` |
+| Database, browser, model and live checks | Not run. The evaluation uses deterministic in-memory fixtures only |
+
+**For integration.** Record partial synthetic evidence for R3.1–R3.3 and R3.5 in validation. Preserve the measured misses. Keep R2.5 blocked and R3 unaccepted in status, index and roadmaps. No policy decision changed. B's runtime route checks, authorized data and model evaluation, persistence and durable withdrawal remain unverified here.
+
+**Platform update.** The [B2–B6 plan](DEVELOPER_B_PLAN.md) follows B’s published branch at `4530adc`. B reports B1 validation and B2 exact retrieval complete offline. B3 is structured inference validation. Read B’s handoff on `feat/beacon-platform` before joint testing. The copy on this branch predates B1. Review the separate GitHub adapter changes when comparing branches.
+
 ### A5 · candidate formation and initial research
 
 2026-12-28 IST · `feat/Sanjay` · A4 pushed and verified at `691f747`. A5 completed locally on that base. See [candidate formation](../../src/intelligence/candidates/index.ts), [cluster fixtures](../../tests/unit/product/candidates.test.ts) and [strategic fixtures](../../tests/unit/product/candidates.strategic.test.ts).
 
-**Resume point.** Stop after A5. Proposed A6, if requested, is an offline evaluation of the A1–A5 pipeline. First freeze disjoint synthetic labels and expected outcomes, separate from development cases. Measure false merges, missed matches, extraction errors, research eligibility, abstentions, precision and recall by route and language. Include hostile input, repeated incidents, strategic leads and removal. Keep model quality unmeasured until an approved model can be evaluated.
+**Follow-up.** A6 above records the measured baseline for A1–A5 and the limits of the offline evaluation.
 
 **Offline contract for integration.** `formCandidates(batch, { strategicReviews, previousRevisions })` replays a complete A4 synthetic batch. Both options default to empty arrays. Route `offline-candidates-v1` uses fixed English templates. Treat all source text and interpolated strings as untrusted data.
 
