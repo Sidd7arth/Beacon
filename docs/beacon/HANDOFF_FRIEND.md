@@ -1,5 +1,63 @@
 # Developer B · platform handoff
 
+## B3 · structured inference validation · 28 December 2026 IST
+
+**Complete offline and ready for review in [PR #1](https://github.com/Sidd7arth/Beacon/pull/1).** Branch `feat/beacon-platform`, base `4530adc2b8f4ead4e13dd418dd74603508afaced`. Fetched the [B3 plan](https://github.com/Sidd7arth/Beacon/blob/ad1e32e51776c1bd6898d276d22ae8315c782a35/docs/beacon/DEVELOPER_B_PLAN.md#b3) from `origin/feat/Sanjay` at `ad1e32e51776c1bd6898d276d22ae8315c782a35` without merging or switching branches. Changes are the [validator](../../src/providers/inference/index.ts), [fixture tests](../../tests/unit/platform/inference.test.ts) and this handoff. B1 and B2 already met the offline plan. Their implementations and tests are unchanged. The pre-existing untracked live test remains separate.
+
+**Next task, only when requested** — B4 bounded execution. Start `tests/unit/platform/execution.test.ts` with a denied hosted transfer and assert zero fake calls. Test that an admitted final attempt can return a valid response even when no future calls remain. B3 passes the supplied receipt context to B1 unchanged. No execution, retries or dispatch were added.
+
+### Proposed private contract · extraction-v1
+
+Call `validateInference(snapshot, current, response)`. Supply the immutable request separately from the untrusted envelope. The request has `requestId`, `schemaVersion`, `assignment` (agent, inference operation, location, provider, model, version) and one `evidence` record. Supply fresh `current.context` for B1 and `current.evidence` for A2. Evidence carries synthetic kind, normalizer version, revision ID, fingerprint and exact normalized text. Optional `boundaries.starts` and `boundaries.ends` restrict UTF-16 positions independently. Both snapshots must permit each cited span.
+
+Each replay rechecks the current route, rights, ordered single ID, fingerprint, text and citations. No result is cached. B1 denials propagate. Identity, schema and citation failures return a safe code without partial assertions. A complete result returns `state: "synthetic"`, the inner proposal, metadata and derived missing fields. Unknown usage or confidence stays null. Confidence is uncalibrated. With a null proposal, `abstained` gives explicit abstention and `refused` or `truncated` gives a pending reason.
+
+**Successful synthetic envelope** for the test's hosted demo assignment and A2 `synthetic-text-v1` text `We cannot export invoices because the API times out.` The counts and confidence below are fixture inputs.
+
+```json
+{
+  "requestId": "req-demo-01",
+  "schemaVersion": "extraction-v1",
+  "provider": "demo",
+  "model": "extractor",
+  "version": "v1",
+  "finishStatus": "complete",
+  "usage": { "inputTokens": 14, "outputTokens": 52 },
+  "confidence": 0.8,
+  "proposal": {
+    "revisionId": "rev-demo-01",
+    "fingerprint": "ad0373f5beb1ca22f95377de570ca29e237dbde160a90c22caebf14e6972f1dd",
+    "signal": "pain",
+    "perspective": "firsthand",
+    "fields": {
+      "actor": { "start": 0, "end": 2, "quote": "We" },
+      "job": { "start": 10, "end": 25, "quote": "export invoices" },
+      "barrier": { "start": 34, "end": 51, "quote": "the API times out" }
+    }
+  }
+}
+```
+
+**Redacted failure.** Moving the job start from 10 to 11 while retaining the same quote returns `{"state":"blocked","reason":"quote_mismatch"}`. Withdrawal on replay returns `withdrawn` even after a successful check.
+
+### Verification · Windows, Node 24.24.0, npm 11.21.3 offline
+
+| Command | Result on 28 December 2026 IST |
+| --- | --- |
+| `npm exec --offline -- vitest run tests/unit/platform` before B3 | 73/73 passed |
+| `npm exec --offline -- vitest run tests/unit/platform/retrieval.test.ts` | 19/19 B2 tests passed, included in the baseline |
+| `npm exec --offline -- vitest run tests/unit/platform/inference.test.ts` | 71/71 passed |
+| `npm exec --offline -- vitest run tests/unit/platform` after B3 | 144/144 passed |
+| `npm run test:unit` | 160/160 passed, including the platform suites |
+| `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` | Passed on both TypeScript targets and worker/web builds |
+| `git diff --check`, new-file whitespace, local links, limited secret scan and runtime import review | Passed |
+
+The initial test failed before the module existed and then exposed acceptance of the offset error. Exact slice comparison fixed it. An additional test exposed silent removal of an undeclared `__proto__` key. A strict seven-field schema now rejects it. The counts above are the final rerun. No Docker, database, browser, live source, real model or joint evaluation tests ran. B3 is pure offline validation.
+
+**For A** — pass only `result.proposal` from the successful case to A3's `verifyProblemProposal` with the current A2 snapshot. Recheck raw spans and reject a semantically wrong but literal quote, for example a job labeled as actor. Test B2 suggestions against A4's duplicate, conflicting job and independent account cases. Record only partial R3.1 and R3.4 evidence. No shared changes proposed. R2.5, source text rights, model approval, pgvector, durable deletion and queue recovery remain open in the platform branch's records.
+
+---
+
 **B2 offline retrieval complete · ready for review · 28 December 2026 IST**
 
 [Status](STATUS.md) · [Provider interfaces](AGENT_WORKFLOWS.md#provider-interfaces) · [R3.4](roadmaps/ROADMAP-03-PROBLEM-INTELLIGENCE.md#8-observable-acceptance) · [Shared assignment plan](https://github.com/Sidd7arth/Beacon/blob/b267671255bc9c0960f39fc7a36ec61199b8249b/docs/beacon/PARALLEL_WORK.md)
