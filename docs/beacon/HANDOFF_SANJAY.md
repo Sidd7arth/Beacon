@@ -2,7 +2,7 @@
 
 [Shared plan and file ownership](PARALLEL_WORK.md) · [Friend's progress](HANDOFF_FRIEND.md) · [Status](STATUS.md) · [Blockers](BLOCKERS.md)
 
-You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 is complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
+You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 and A2 are complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
 
 ## Original A1 prompt · completed
 
@@ -24,12 +24,57 @@ After receiving B's changes and handoff, compare the actual changed paths, resol
 
 ## Progress · A writes here
 
+### A2 · text normalization and evidence traceability
+
+2026-12-28 IST · `feat/Sanjay` · base `41ee8de`. Offline preparation in `src/intelligence/normalization/`, `tests/unit/product/` and this file. R2.5 remains blocked.
+
+**Resume point.** Stop after A2. If A3 is requested, start with synthetic classification and extraction examples for firsthand, negated and ambiguous reports. Use the A2 resolver for each quoted assertion, leave absent actors unknown and test that claims unsupported by context stay unverified. No B1 code is needed for those examples. Review B's actual handoff before any integration.
+
+| Offline checks on Windows, Node 24.24.0 and npm 11.21.3 | Result |
+| --- | --- |
+| `vitest run tests/unit/product/normalization.test.ts` | 18 passed, including repeated quotes, amount and date preservation, Unicode boundaries, markup, stale references, withdrawal and hostile input |
+| `npm exec --offline -- vitest run tests/unit/product` and `npm run test:unit` | 39 product tests and 50 total unit tests passed |
+| `npm run typecheck`, `npm run lint`, `npm run build` | Passed, including worker and Next.js production builds |
+| `npm run format:check` | Failed on the same 46 unchanged CRLF files as A1. Both A2 files passed default Prettier and all project paths passed with `--end-of-line auto` |
+| Database, browser, model and live checks | Not run. No storage, UI, provider or source integration in A2 |
+
+**For integration.** The [normalizer](../../src/intelligence/normalization/index.ts) and [tests](../../tests/unit/product/normalization.test.ts) cover the text and reference checks in R3.1 using synthetic data. No provider, runtime integration, permission, migration or scoring changes. Leave R3.1 open until the extraction workflow also proves unsupported fields remain unknown and untrusted text cannot trigger tools. Keep R2.5 and R3 dependencies unchanged.
+
+**Proposed A2 contract.** `normalizeEvidence` accepts one current synthetic snapshot. It returns normalized text, revision ID, version, fingerprint and a local `resolve` function. All ranges use JavaScript UTF-16 offsets with the end excluded. Preserve the fingerprint issued for the input when validating a later response. This ties the reference to the exact original text, format, revision and normalizer version. It does not establish permission. Discard old resolvers on edit or withdrawal and check the current snapshot before reusing a quote.
+
+Short synthetic example
+
+```ts
+const evidence = normalizeEvidence({
+  kind: "synthetic",
+  revisionId: "rev-demo-01",
+  format: "plain",
+  withdrawn: false,
+  text: "  We spend\t3 \r\n hours every Friday.",
+});
+const span = evidence.resolve({
+  revisionId: evidence.revisionId,
+  fingerprint: evidence.fingerprint,
+  start: 9,
+  end: 16,
+  quote: "3 hours",
+});
+```
+
+Observed `span.normalized` covers `[9, 16)`. The original covers `[11, 21)` and recovers `"3 \r\n hours"`. Exact citation checks cannot tell whether a quote omits a nearby negation. Later extraction must assess the full context.
+
+- Version `synthetic-text-v1` uses NFC, collapses whitespace, preserves wording and rejects split graphemes. The offline bound is 65,536 UTF-16 units for both original and normalized text.
+- Plain text stays literal. Fixture markup supports balanced lowercase `b`, `i`, `em`, `strong`, `code`, `p`, `div`, line breaks via `br` and a limited set of entities. Unsupported markup fails closed. Treat both text and raw quotes as untrusted, including tags between cited words. Render as text only.
+- Invalid snapshots throw `invalid_revision`, `withdrawn` or `invalid_markup`. Failed lookups throw `invalid_reference`, `revision_mismatch`, `invalid_boundary` or `quote_mismatch`. Never search for an alternate occurrence to rescue a failed reference.
+
+### A1 · previous handoff
+
 | Field | Latest entry |
 | --- | --- |
 | Task, date, base and branch | A1 · 2026-12-28 IST · b267671 on feat/Sanjay |
 | State and changed files | Completed [offline summarizer](../../src/intelligence/independence/index.ts), [synthetic tests](../../tests/unit/product/independence.test.ts) and this handoff. No runtime imports from the app or worker |
 | Evidence for integration | A1 covers the synthetic independence cases in R3.2. No real demand, payment, model quality or source access demonstrated. R2.5 remains blocked and R3 remains unaccepted |
-| Next action | When B1 is available and integration is requested, review B's handoff, compare the `rev-demo-01` input and failure states, rerun both suites and consolidate the central records. Keep live access and runtime wiring off |
+| A1 integration follow-up | When B1 is available and integration is requested, review B's handoff, compare the `rev-demo-01` input and failure states, rerun both suites and consolidate the central records. Keep live access and runtime wiring off |
 
 ### Local contract proposal for B
 
