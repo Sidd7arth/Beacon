@@ -1,5 +1,44 @@
 # Developer B · platform handoff
 
+## B6 · offline platform evaluation · 28 December 2026 IST
+
+**Complete offline.** Local `feat/beacon-platform` and remote `feat/Siddhu` started at `3496cdc8f4ce901bd62ba9ec912fec64aac19259`. Fetched the [B6 plan](https://github.com/Sidd7arth/Beacon/blob/78a46d406e186b25169c2772a2989a61ec5f40fd/docs/beacon/DEVELOPER_B_PLAN.md#b6) from `origin/feat/Sanjay` without switching branches or merging. [PR #3](https://github.com/Sidd7arth/Beacon/pull/3) merged B5 into `main` at `2d5bdd1` during this window. B1–B5 are present and all 256 platform tests passed before changes. Scope is the [evaluation directory](../../tests/unit/platform/evaluation/) and this handoff. R2.5 and durable deletion remain open.
+
+### Reproduce the synthetic report
+
+From the repository root with Node 24 and installed dependencies, run `node tests/unit/platform/evaluation/report.ts` for JSON on stdout. The [report](../../tests/unit/platform/evaluation/report.ts) checks the [pinned dataset](../../tests/unit/platform/evaluation/dataset.ts) before running the [scripted exercises](../../tests/unit/platform/evaluation/exercise.ts). The [inputs](../../tests/unit/platform/evaluation/inputs.ts) and [independent labels](../../tests/unit/platform/evaluation/labels.ts) were fixed before evaluation. [Vitest assertions](../../tests/unit/platform/evaluation/evaluation.test.ts) also verify reordered inputs, deliberate prediction mistakes and side-effect guards. No package script or shared contract changed.
+
+- Dataset `kiln-v1`, English (`en`), route `kiln-r7`, policy `kiln-p3`, model `kiln-m2`, schemas `extraction-v1` and `embedding-v1`. SHA-256 of the serialized inputs and labels is `eb7a6ff0928f048a6b60ba92c762a23be99f974432dfaf984123b8af80b3186e`.
+- Two standalone runs produced identical JSON. SHA-256 after normalizing to LF and excluding the final newline is `d9477f65854bc6483a0f457786c7e36e23730e71ea2228369eba428b25d7d1a9`. The permutation check preserves ordered provider responses. The report omits source text, vectors and credentials.
+- The 28 scenarios below measure scripted contracts only. Development examples, the earlier demo revision and A6's dataset were excluded. The relevance check reuses one retrieval scenario. These results establish neither model accuracy nor customer demand.
+
+| Exercise | Observed outcome |
+| --- | --- |
+| B1 → B4 dispatch, 8 | True allows / true denials were 1/1 local, 1/1 hosted and 2/2 hybrid. Zero false accepts or rejects. Denied batch members and unavailable assignments made zero calls. In `r7` the allowed call returned a reversed batch, rejected with `id_mismatch`. |
+| B3 → B4 receipt, 7 | Two supported proposals and five correct non-acceptances, zero false accepts or rejects. One each of explicit abstention, fabricated quote rejection, wrong request identity, truncation and withdrawal in flight. |
+| B1 → B2 retrieval, 7 | At limit two, 4/4 eligible lists matched in order, including the empty set `n4`. Blocked `n5`–`n7` cover denied query, zero vector and wrong dimensions. Micro precision is hits/returned (5/5) and recall is hits/expected (5/5). Undefined ratios are `null`. No vector-truth misses. |
+| B4 attempts, 5 | `a1` recovered on call two at 5 s. `a2` exhausted three calls at 35 s. `a3` timed out at 60 s and ignored late success. `a4` stayed pending for reconciliation. `a5` used the last allowed call. Across dispatch, inference and attempt cases, 19 unique reservations and 19 settlements at zero minor units. Replay made zero new calls and revoked reads never served cached results. |
+| B5 lifecycle, 1 | Removing `cone` invalidated `cone, group, lookup, memo, note, study`. Retained `brick, kiln, parallel, rim, wheel`. Requeued plans for `group, lookup, memo, study`, cancelled `work-k`, blocked `cone, note`. No missed or extra IDs. Stale reads and late completion blocked. Duplicate event produced no work. |
+
+**Observed limitation for A4** — replay `n3`. The vector order is `switch, tray`, while the two matching jobs are `tray, bisque`. One conflicting job displaced `bisque`. Job precision and recall were both 1/2 in this single case. Retain contextual review before any merge. Similarity alone gives no independent demand vote.
+
+### Verification · 28 December 2026 IST · Windows, Node 24.24.0, npm 11.21.3 offline
+
+| Command | Result |
+| --- | --- |
+| `npm exec --offline -- vitest run tests/unit/platform` before changes | 256/256 passed |
+| `npm exec --offline -- vitest run tests/unit/platform/evaluation` | 12/12 passed |
+| `npm exec --offline -- vitest run tests/unit/platform` after changes | 268/268 passed |
+| `npm run test:unit` | 284/284 passed, including platform and B6 |
+| `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` | Passed on both TypeScript targets and worker/web builds |
+| `git diff --check`, new-file whitespace, local links, JSON examples, limited secret-pattern and runtime import checks | Passed |
+
+Fixed initial TypeScript inference failures in the route and inference result arrays without changing the pinned labels. The offline plan excludes Docker, database, browser, real providers, live sources and joint execution. No runtime imports, new dependencies or permission changes. Existing untracked live test excluded.
+
+**Stop for joint review.** On explicit request, compare branches and both handoffs. First pass B3's compatibility proposal to A2/A3 and assert that an exact quote with the wrong semantic label fails. Replay `n3` with A4 and removal `e-k` through A4/A5. Verify `memo` and `study` retire, `brick` replaces `cone`, and `rim` remains independent. Compare A6 and B6 separately. A can record partial R3 evidence. R2.5, approved processing and model routes, pgvector, durable purge, queue recovery and roadmap acceptance remain open.
+
+---
+
 ## B5 · dependency invalidation and reprocessing · 28 December 2026 IST
 
 **Complete offline.** Local `feat/beacon-platform` and remote `feat/Siddhu` started at `9e246fef2f9470a9b3be1f5ad40f4dc25fbd9201`. B2 and B4 are present. [PR #2](https://github.com/Sidd7arth/Beacon/pull/2) is merged into `main`. Fetched the [B5 plan](https://github.com/Sidd7arth/Beacon/blob/78a46d406e186b25169c2772a2989a61ec5f40fd/docs/beacon/DEVELOPER_B_PLAN.md#b5) from `origin/feat/Sanjay` without switching branches or merging. Scope is [invalidation](../../src/storage/invalidation/index.ts), [fixtures](../../tests/unit/platform/invalidation.test.ts) and this handoff. R2.5 and durable deletion remain open.
