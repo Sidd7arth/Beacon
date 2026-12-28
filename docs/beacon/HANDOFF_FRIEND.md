@@ -1,10 +1,37 @@
 # Developer B · platform handoff
 
-**B1 complete offline · 28 December 2026 IST**
+**B2 offline retrieval complete · ready for review · 28 December 2026 IST**
 
 [Status](STATUS.md) · [Provider interfaces](AGENT_WORKFLOWS.md#provider-interfaces) · [R3.4](roadmaps/ROADMAP-03-PROBLEM-INTELLIGENCE.md#8-observable-acceptance) · [Shared assignment plan](https://github.com/Sidd7arth/Beacon/blob/b267671255bc9c0960f39fc7a36ec61199b8249b/docs/beacon/PARALLEL_WORK.md)
 
-**Next step for integration** — review the proposed contract below against A1. When both assignments are available and joint testing is requested, replay `rev-demo-01`, a copy of the same incident and a withdrawn revision. Count buyers from reviewed provenance alone. A vector match adds no independent demand.
+## B2 · exact retrieval and withdrawal checks
+
+**Next step** — review B2 in [PR #1](https://github.com/Sidd7arth/Beacon/pull/1). At joint integration, compare the returned IDs with A4's contextual review using a duplicate incident, a conflicting job and a withdrawn revision. A matching vector alone cannot merge a cluster, add a buyer or establish demand. Stop here until integration is requested.
+
+Started from `42c4de5` on `feat/beacon-platform`. The shared plan names only the first assignment. B2 scope was inferred from [A4's open retrieval and removal work](https://github.com/Sidd7arth/Beacon/blob/5a2eb885d1a8e2c5ad7c75d2fa89388191852495/docs/beacon/HANDOFF_SANJAY.md), [decision A03](DECISIONS.md) and [identity and clustering](AGENT_WORKFLOWS.md#identity-and-clustering). The [retrieval function](../../src/storage/retrieval/index.ts) reuses the [B1 batch schema](../../src/providers/validation/index.ts). The [tests](../../tests/unit/platform/retrieval.test.ts) use synthetic fixtures only. No cross-branch imports, worker hooks, provider calls, migrations or database changes.
+
+### Proposed B2 contract for A
+
+- Call `retrieveNeighbors({ queryId, nowMs, batch, permissions, limit })` with a B1 synthetic result and a separate trusted permission snapshot. The fixture supports up to 128 revisions, one vector per ID, and one to ten results, default ten. Supply `id`, `allowRetrieval`, `withdrawn` and `expiresAtMs` for each reviewed revision. Missing rights deny access.
+- Compare only eligible candidates with the query's provider, model, version, preprocessing and dimensions. Exclude the query itself. Scan all eligible vectors, rank by descending cosine similarity, break ties by ascending revision ID and truncate after filtering. The result contains `state: "synthetic"`, `queryId`, `space` and `neighbors`. An empty neighbor list is valid.
+- For `rev-demo-01` with vector `[0.6, 0.8]`, the fixture ranks `rev-demo-02` at approximately 0.8 and `rev-demo-03` at approximately 0.6. With a limit of one, withdrawing the first match promotes the second on replay. Withdrawing the query returns `{"state":"blocked","reason":"withdrawn"}`. Other blocks include `invalid_input`, `duplicate_id`, `missing_query`, `permission_required`, `expired`, `dimension_mismatch` and `zero_vector`.
+- The caller must supply current rights on every read. This pure function cannot detect a stale snapshot, delete persisted vectors or invalidate cached results. It returns suggestions for review without a similarity threshold or automatic assignment.
+
+### B2 verification · 28 December 2026, 12:29–12:30 IST
+
+Windows, Node 24.24.0 and npm 11.21.3 in offline mode. Counts overlap.
+
+| Command | Result |
+| --- | --- |
+| `npm exec --offline -- vitest run tests/unit/platform/retrieval.test.ts` | 19/19 passed, including B1 output, withdrawal replay, expiry, access denial, mixed spaces, ties, malformed vectors and numeric extremes |
+| `npm exec --offline -- vitest run tests/unit/platform` | 73/73 passed |
+| `npm run test:unit` | 89/89 passed |
+| `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` | Passed, including worker and web production builds |
+| `git diff --check`, new-file review, handoff links and limited secret checks | Passed |
+
+**For A** — record B2 as partial offline evidence for R3.3–R3.5 in status, index, roadmap and validation. Retain A03 and keep the blockers for pgvector, processing rights and measured model routes open. The database, browser, live source and model evaluation suites were outside this isolated exercise. No roadmap gate changed.
+
+**B1 integration follow-up** — review the proposed contract below against A1. When both assignments are available and joint testing is requested, replay `rev-demo-01`, a copy of the same incident and a withdrawn revision. Count buyers from reviewed provenance alone. A vector match adds no independent demand.
 
 The review branch `feat/beacon-platform` starts from `main` at `a37fad5`. The earlier planning commit `b267671` is excluded from the branch. This record covers Developer B's changes only. No roadmap acceptance, shared policy change or model activation follows from these checks.
 
@@ -51,7 +78,7 @@ Eight formatting failures came from CRLF line endings. Normalizing to the tracke
 
 The worker registry still excludes GitHub. Keep source permissions closed until the scope, registration, live diagnostic and earlier verification evidence are reconciled separately. The local live experiment is outside this PR. No live collection or model evaluation ran for this assignment.
 
-## Verification
+## B1 verification before B2
 
 Windows, Node 24.24.0, npm 11.21.3, disposable PostgreSQL 17 and local Chrome. The 87 passing tests include the focused GitHub and B1 runs within the 70 unit tests.
 
