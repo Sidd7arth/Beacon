@@ -1,5 +1,45 @@
 # Developer B · platform handoff
 
+## B5 · dependency invalidation and reprocessing · 28 December 2026 IST
+
+**Complete offline.** Local `feat/beacon-platform` and remote `feat/Siddhu` started at `9e246fef2f9470a9b3be1f5ad40f4dc25fbd9201`. B2 and B4 are present. [PR #2](https://github.com/Sidd7arth/Beacon/pull/2) is merged into `main`. Fetched the [B5 plan](https://github.com/Sidd7arth/Beacon/blob/78a46d406e186b25169c2772a2989a61ec5f40fd/docs/beacon/DEVELOPER_B_PLAN.md#b5) from `origin/feat/Sanjay` without switching branches or merging. Scope is [invalidation](../../src/storage/invalidation/index.ts), [fixtures](../../tests/unit/platform/invalidation.test.ts) and this handoff. R2.5 and durable deletion remain open.
+
+### Private invalidation contract v1
+
+`createInvalidation(snapshot, readCurrent)` takes a synthetic dependency graph and a separate trusted reader of current revision metadata and time. See the [first test](../../tests/unit/platform/invalidation.test.ts) for the stale B2 result. Each cache declares the query and **all** candidates as parents, including those below the cutoff. Cache and in-flight keys are opaque. The fixture accepts up to 128 revisions, 512 derived artifacts, 128 parents per artifact, 4,096 dimensions and 512 applied or deferred events. Duplicate IDs, ambiguous edges, cycles and missing parents reject the snapshot. Missing current rights deny reads of dependents and exclude candidates.
+
+- `read(id)` checks all original inputs before reuse. `complete(workKey, neighborIds)` rechecks access and ranking before accepting a single completion. `neighbors(cacheId)` reruns B2 against permitted, version-matched embeddings before limiting results.
+- `apply({eventId, revisionId, generation, kind})` handles withdrawal, expiry, revocation, correction and processor changes. A notice ahead of the reader blocks stale reads immediately. Retry the identical event once trusted state catches up. A conflicting event ID fails closed. A successful duplicate emits no additional work. Withdrawal, expiry and revocation stay blocked for that ID for the lifetime of this instance.
+- Pending plans contain IDs, keys and reason codes. Keys bind the target and sorted eligible revisions including fingerprint, policy, generation, processor, schema and embedding space. Recheck with `checkIntent(id, key)` before work. `acceptEmbedding(key, batch)` accepts one compatible synthetic B1 row for the current generation. A processor or space change cannot reuse the old vector. A-owned artifacts stay retired pending separate review.
+
+### Observed synthetic replay
+
+| Step | Readable or affected IDs |
+| --- | --- |
+| Before withdrawal | Query `rev-demo-01` ranks `rev-demo-02` first, ahead of `rev-demo-03`. Independent `ind-1` returns `ind-2`. |
+| Withdraw 02 at generation 2 | Stale `cache-a` read returns `withdrawn` before delivery. Retired once each — `rev-demo-02`, `statement-2`, `cluster`, `draft`, `research`, `cache-a`. Cancelled `work-a`. Late completion returns `inactive_work`. |
+| Recompute and replay | Fresh top one for 01 is 03. Only 01 supports the shared cluster, draft and research plans. Replay produces empty invalidation, cancellation and intent sets. Reversing input and edge order preserves results. |
+| Withdraw 01 next | Newly retired `rev-demo-01` and `statement-1`. Query blocked, no new intent and no permitted source for the shared draft. `cache-b`, `draft-b` and `work-b` remain usable. |
+
+### Verification · 28 December 2026 IST · Windows, Node 24.24.0, npm 11.21.3 offline
+
+| Command | Result |
+| --- | --- |
+| `npm exec --offline -- vitest run tests/unit/platform` before changes | 211/211 passed |
+| `npm exec --offline -- vitest run tests/unit/platform/invalidation.test.ts` | 45/45 passed |
+| `npm exec --offline -- vitest run tests/unit/platform` after changes | 256/256 passed |
+| `npm run test:unit` | 272/272 passed, including the platform tests |
+| `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` | Passed for both TypeScript targets and worker/web builds |
+| `git diff --check`, new-file whitespace, local links, JSON examples, limited secret-pattern and runtime import checks | Passed |
+
+The first test failed before implementation. Fixed TypeScript graph narrowing and two regressions where an event arrived ahead of the reader or conflicting fingerprints shared a generation. The final run includes both cases. Database, browser, Docker, live source, model and joint evaluation suites were outside B5. No provider calls, runtime hooks or shared changes. Existing untracked live test excluded.
+
+**For A** — replay withdrawal through A4/A5, verify retired drafts and research intents, and recheck independent evidence before any membership or eligibility decision. Record partial offline R3.3–R3.5 evidence only. Keep R2.5, processing rights and pgvector open. This in-memory simulation does not delete durable rows, B4 runtime caches, queued jobs, reports or backups. Integration still needs transactional invalidation, persisted generation and event guards, worker cancellation, and purge and restore verification.
+
+**Next task, only when requested** — B6. First pin expected decisions and a versioned digest for a separate synthetic evaluation set in `tests/unit/platform/evaluation/`. Keep development examples out of measured cases.
+
+---
+
 ## B4 · bounded provider execution · 28 December 2026 IST
 
 **Complete offline.** Local branch `feat/beacon-platform` at `4a9d4730c5a38c77833df6169a2a532dcd120783`. Review branch `feat/Siddhu` starts at the same commit, already merged through [PR #1](https://github.com/Sidd7arth/Beacon/pull/1). Read the [B4 plan](https://github.com/Sidd7arth/Beacon/blob/78a46d406e186b25169c2772a2989a61ec5f40fd/docs/beacon/DEVELOPER_B_PLAN.md#b4) at `origin/feat/Sanjay` without merging or switching branches. B1 and B3 are present and all 144 platform tests passed before changes. Scope is [execution](../../src/providers/execution/index.ts), [fixtures](../../tests/unit/platform/execution.test.ts) and this handoff. R2.5 and live model approval remain open.
