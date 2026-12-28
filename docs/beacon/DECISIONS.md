@@ -1,5 +1,9 @@
 # Architecture and product decisions
 
+## Parallel development handoff
+
+The owner requested parallel work with credentials deferred. The [coordination plan](PARALLEL_WORK.md) proposes one writer per shared file, separate checkouts, isolated tests and a progress record per developer. Explicitly requested synthetic exercises may be developed independently. This planning change grants no source rights, paid usage, runtime activation or roadmap acceptance.
+
 ## R1 and R2 verification · 2026-12-27 IST
 
 - **R1-E.** Validate the internal port before launching Next.js and enforce due time again when a worker claims a smoke check. The operator's configured origin remains authoritative.

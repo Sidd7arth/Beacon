@@ -52,6 +52,10 @@ One row per requirement. Each linked roadmap section 8 defines the exercise and 
 | R9.4 | [R9](roadmaps/ROADMAP-09-PRODUCTION-READINESS.md) | Measured RPO/RTO meet approved objectives, no deleted data returns and duplicate side effects are prevented. | Not run |
 | R9.5 | [R9](roadmaps/ROADMAP-09-PRODUCTION-READINESS.md) | Every requirement has evidence or an explicit blocker. No fabricated live success, open mandatory gap or unresolved critical/high issue in a ready decision. | Not run |
 
+## Parallel work evidence
+
+Track [A1 incident fixtures](HANDOFF_SANJAY.md) against R3.2 and [B1 routing fixtures](HANDOFF_FRIEND.md) against part of R3.4. Both are planned. Record actual commands and limitations in each handoff before consolidation. Neither exercise supplies R2.5 live proof, measured model quality or customer validation.
+
 ## Execution pack coverage
 
 The [pack](../Beacon_Codex_Roadmap_Execution_Pack.md) section 9 contains 26 end-to-end checks. The following crosswalk preserves their original numbering.

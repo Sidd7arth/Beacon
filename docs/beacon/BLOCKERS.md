@@ -2,6 +2,8 @@
 
 Updated 2026-12-27 IST. R1 accepted. R2 live gate blocked. Production and third-party access remain unverified. The owner deferred source clearance. No acceptance requirement or roadmap dependency changed.
 
+The [platform developer](HANDOFF_FRIEND.md) coordinates B04 and B05 when requested. A reported local placeholder could not be verified in the shared baseline. It supplies no live evidence. [Sanjay](HANDOFF_SANJAY.md) reviews the R2.5 results. Both can prepare synthetic cases independently.
+
 | ID | Earliest impact | Blocking fact or uncertainty | Resolution and evidence | Work still possible |
 | --- | --- | --- | --- | --- |
 | B01 | R3 | R1 accepted. R2 live collection proof remains open | Close R2.5 with documented authorization, incremental live ingestion and replay evidence. Owner then decides whether to request R3 | Roadmap 2 fixtures passed |

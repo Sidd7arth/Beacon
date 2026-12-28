@@ -68,6 +68,8 @@ All five acceptance rows and applicable regression checks pass with inspectable 
 
 ## 13. Handoff
 
+Under the [parallel plan](../PARALLEL_WORK.md), B owns future authorized collection and redacted replay/restart evidence. A checks it against R2.5 and consolidates the record. Any local placeholder or isolated preparation remains outside the live result.
+
 R3 receives a stable evidence revision stream, source policy and deletion events, run diagnostics, verified live examples where permitted and explicitly blocked platform inventory.
 
 ## 14. Suggested five-hour window

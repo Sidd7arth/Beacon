@@ -16,6 +16,10 @@ Execute one stage at a time. The owner reviews the blueprint and explicitly requ
 | [R8 · Dashboard and owner workflows](roadmaps/ROADMAP-08-DASHBOARD.md) | R7 | Browser and accessibility evidence | Not started |
 | [R9 · Production readiness](roadmaps/ROADMAP-09-PRODUCTION-READINESS.md) | R8 | Release report and restore log | Not started |
 
+## Parallel assignments
+
+The [two-developer plan](PARALLEL_WORK.md) splits each remaining stage by file and responsibility. Start with the [A1](HANDOFF_SANJAY.md) or [B1](HANDOFF_FRIEND.md) prompt for isolated preparation. Acceptance still follows the dependencies above.
+
 ## How to resume
 
 Use **Implement Roadmap N** to start, **Continue Roadmap N** for an unfinished gate and **Review Roadmap N** for verification. Read [engineering instructions](../../AGENTS.md), [execution pack](../Beacon_Codex_Roadmap_Execution_Pack.md), status and stage references. Inspect actual code, manifests, environment examples, worktree and [tests](TESTING.md) before edits.

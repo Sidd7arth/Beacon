@@ -4,6 +4,10 @@
 
 [Product overview](PRODUCT_BRIEF.md) · [Roadmap index](ROADMAP_INDEX.md) · [Architecture](SYSTEM_ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Blockers](BLOCKERS.md) · [Validation](VALIDATION_MATRIX.md)
 
+## Two-developer handoff
+
+Read the [parallel work plan](PARALLEL_WORK.md) and both progress records before picking up a task. [Sanjay](HANDOFF_SANJAY.md) owns product logic and integration. [The second developer](HANDOFF_FRIEND.md) owns adapters, worker operations and future credential setup. Each record has a first-task prompt for explicitly requested offline preparation. Both tasks are unstarted. No change to runtime permissions or acceptance.
+
 ## Roadmap 2 handoff
 
 - Two [clean installation checks](ROADMAP-01-EVIDENCE.md) passed with separate local PostgreSQL instances and owner logins. Both TypeScript targets, lint, formatting, production builds, 11 unit tests, 16 integration tests and 1 HTTPS browser test passed. npm audit found zero known vulnerabilities.
