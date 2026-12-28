@@ -2,7 +2,7 @@
 
 [Shared plan and file ownership](PARALLEL_WORK.md) · [Friend's progress](HANDOFF_FRIEND.md) · [Status](STATUS.md) · [Blockers](BLOCKERS.md)
 
-You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 through A3 are complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
+You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 through A4 are complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
 
 ## Original A1 prompt · completed
 
@@ -24,11 +24,37 @@ After receiving B's changes and handoff, compare the actual changed paths, resol
 
 ## Progress · A writes here
 
+### A4 · offline problem clustering
+
+2026-12-28 IST · `feat/Sanjay` · A3 pushed and verified at `5520f8c`. A4 completed locally on that base. See [statement preparation and comparison](../../src/clusters/statements.ts), [cluster lifecycle](../../src/clusters/index.ts), [development tests](../../tests/unit/product/clusters.test.ts) and [separate evaluation pairs](../../tests/unit/product/clusters.evaluation.test.ts).
+
+**Resume point.** Stop after A4. If A5 is requested, start with two reviewed synthetic clusters. Use one with independent accounts and one with a repeated incident. Bind candidate hypotheses and research questions to the exact cluster revision, preserve source citations and invalidate drafts on a split or withdrawal. Keep strategic leads separate. Do not treat a cluster as payment evidence or a qualified opportunity.
+
+**Offline contract.** `clusterProblems({ kind: "synthetic", reports, actions })` replays one bounded batch. Each report contains A2's revision ID, format, text and withdrawal flag plus the reviewed segment ID, original platform, contributor and incident references and duplicate link. Use the exact names in [the fixture helper](../../tests/unit/product/clusters.test.ts). A3 re-extracts each eligible statement. Unknown segments, ambiguous copies, strategic references and unsupported extractions stay in `held` with reason codes.
+
+- Start with no actions. Each eligible revision starts in one cluster. Compare whole job and barrier phrases, segment, signal and context. Optional `equivalentJobs` and `equivalentBarriers` are disjoint groups of reviewed phrases in each vocabulary. Without them, wording differences may miss a match. A repeated job with no independent constraint goes to review. No automatic merges.
+- Example from the development fixtures. “We cannot export invoices because the API times out” and “I struggle to export invoices because the API times out” produce a suggestion. Changing export to import keeps them separate. After a reviewed merge, A1 still counts only one supporting account if the two people describe the same incident.
+- Replay the original batch plus ordered actions. Each needs an operation ID, reviewer reference and reason. A merge cites two current parent revision IDs from a suggestion. A split names one parent and partitions all member IDs exactly once. A withdrawal names the parent and one member. Each edit records before and after membership, invalidates the parent revisions and creates successor links. Identical retries are safe. A conflicting retry, stale parent or incompatible merge fails the batch.
+- `statements` carries current citations. `clusters` includes sorted members and A1 independence summaries. `history` and `invalidations` preserve revision lineage. The caller must supply the full log for replay. If a base snapshot is already withdrawn, old actions depending on it fail closed and need reconciliation. No durable purge, queue or downstream recomputation is implemented.
+
+**Verification on Windows with Node 24.24.0 and npm 11.21.3 offline**
+
+| Check | Observed result |
+| --- | --- |
+| `vitest run tests/unit/product/clusters` | 36 passed including 27 development cases and 9 separate English pairs. The 3 expected matches merged only on review, 3 conflicts stayed separate and 3 uncertain cases abstained. Zero label mismatches |
+| Additional in-memory Node exercise | 90 replays passed across 15 merge/split pairs of six reports, rotating input and duplicating reports and actions |
+| `npm exec --offline -- vitest run tests/unit/product` and `npm run test:unit` | 119 product tests and 130 total unit tests passed |
+| `npm run typecheck`, `npm run lint`, `npm run build` | Passed, including both compilation targets and the production web build |
+| `npm run format:check` | Failed on the same 46 unchanged CRLF files. Default Prettier passed on A4 files. Project paths passed with `--end-of-line auto` |
+| Database, browser, model and live checks | Not run. A4 has no runtime, database, UI or provider integration |
+
+**For integration.** Record partial synthetic evidence for R3.3. Version `offline-clusters-v1` compares pairs directly with caps of 128 reports and 256 actions. The small evaluation exercises known grammar patterns. It cannot establish model accuracy or calibrate automatic merging. B's vector retrieval and persistence work, permission-aware removal, real reviewer authorization and measured integration remain open. Keep R2.5 blocked and R3 unaccepted.
+
 ### A3 · frustration classification and problem extraction
 
 2026-12-28 IST · `feat/Sanjay` · A2 pushed and verified at `d87da94`. A3 completed locally on that base. See the [extractor and proposal validator](../../src/intelligence/extraction/index.ts), [offline rules](../../src/intelligence/extraction/rules.ts) and [synthetic tests](../../tests/unit/product/extraction.test.ts).
 
-**Resume point.** Stop after A3. If A4 is requested, start with synthetic pairs sharing a job and barrier, then contrast similar vocabulary with different jobs. Keep ambiguous pairs for review. Use A1 for independence and inspect A3 citations before grouping. A firsthand label alone cannot establish contributor or incident identity. Review B's actual branch and handoff before any integration.
+**Handoff to A4.** Use A1 for independence and inspect A3 citations before grouping. A firsthand label alone cannot establish contributor or incident identity. Review B's actual branch and handoff before any integration.
 
 **Offline contract.** `extractProblem(snapshot)` accepts the same current synthetic snapshot as A2. Version `offline-english-v1` distinguishes pain, request, workaround, comparison, neutral and unknown signals from firsthand, hearsay, speculation, promotion and unclear perspectives. Results carry the revision, fingerprint, normalizer version, whole-report basis, cited fields and an explicit list of missing fields. Each non-null field includes its original and normalized A2 ranges. Confidence is unmeasured.
 
