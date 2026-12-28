@@ -2,7 +2,7 @@
 
 [Shared plan and file ownership](PARALLEL_WORK.md) · [Friend's progress](HANDOFF_FRIEND.md) · [Status](STATUS.md) · [Blockers](BLOCKERS.md)
 
-You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 and A2 are complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
+You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 through A3 are complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
 
 ## Original A1 prompt · completed
 
@@ -24,11 +24,38 @@ After receiving B's changes and handoff, compare the actual changed paths, resol
 
 ## Progress · A writes here
 
+### A3 · frustration classification and problem extraction
+
+2026-12-28 IST · `feat/Sanjay` · A2 pushed and verified at `d87da94`. A3 completed locally on that base. See the [extractor and proposal validator](../../src/intelligence/extraction/index.ts), [offline rules](../../src/intelligence/extraction/rules.ts) and [synthetic tests](../../tests/unit/product/extraction.test.ts).
+
+**Resume point.** Stop after A3. If A4 is requested, start with synthetic pairs sharing a job and barrier, then contrast similar vocabulary with different jobs. Keep ambiguous pairs for review. Use A1 for independence and inspect A3 citations before grouping. A firsthand label alone cannot establish contributor or incident identity. Review B's actual branch and handoff before any integration.
+
+**Offline contract.** `extractProblem(snapshot)` accepts the same current synthetic snapshot as A2. Version `offline-english-v1` distinguishes pain, request, workaround, comparison, neutral and unknown signals from firsthand, hearsay, speculation, promotion and unclear perspectives. Results carry the revision, fingerprint, normalizer version, whole-report basis, cited fields and an explicit list of missing fields. Each non-null field includes its original and normalized A2 ranges. Confidence is unmeasured.
+
+| Synthetic input | Observed result |
+| --- | --- |
+| We cannot export invoices because the API times out. This delays payroll. We use a spreadsheet instead. | Firsthand pain. Actor “We”, job “export invoices”, barrier “the API times out”, consequence “This delays payroll” and workaround “We use a spreadsheet instead”. Context and buying statement stay null |
+| Exporting invoices keeps failing. | Pain with an unknown actor. Review required |
+| We spend 2 hours enjoying music. | Duration retained. Frustration unknown |
+| We cannot export invoices. We pay $40/month for coffee. | Review required. No payment linked to the problem |
+
+`verifyProblemProposal(snapshot, candidate)` checks a simulated response. Supply `revisionId`, `fingerprint`, `signal`, `perspective` and a nonempty `fields` object. Each proposed field supplies normalized `start`, `end` and `quote`. A2 verifies the exact occurrence. A3 also requires the label and field position to match the full report's rule result. Unexpected properties or enums fail with `invalid_proposal`. Unsupported interpretations fail with `unsupported_context`. A2 reference and withdrawal errors propagate. Omitting a recognized field leaves it null and marks the result for review.
+
+**Limits and integration notes.** These English rules handle a single report of up to 2,048 normalized UTF-16 units and up to three short follow-up sentences. They can miss paraphrases and misunderstand complex context. They preserve purchase wording without establishing willingness to pay. Source text is inert and the module has no tool or provider interface. Treat all output as untrusted. The tests exercise R3.1 offline with examples used to develop the rules. No held-out model evaluation or customer validation occurred. Record this partial evidence during integration. Keep R2.5 blocked and R3 unaccepted. No new permissions, dependencies, scoring, storage or runtime changes.
+
+| Windows · Node 24.24.0 · npm 11.21.3 offline | Result |
+| --- | --- |
+| `vitest run tests/unit/product/extraction.test.ts` | 44 passed |
+| `npm exec --offline -- vitest run tests/unit/product` and `npm run test:unit` | 83 product tests and 94 total unit tests passed |
+| `npm run typecheck`, `npm run lint`, `npm run build` | Passed, including worker and Next.js production builds |
+| `npm run format:check` | Failed on 46 unchanged CRLF files. Default Prettier passed for all A3 code and tests. All project paths passed with `--end-of-line auto` |
+| Database, browser, live source and model checks | Not run. A3 is isolated from those systems |
+
 ### A2 · text normalization and evidence traceability
 
 2026-12-28 IST · `feat/Sanjay` · base `41ee8de`. Offline preparation in `src/intelligence/normalization/`, `tests/unit/product/` and this file. R2.5 remains blocked.
 
-**Resume point.** Stop after A2. If A3 is requested, start with synthetic classification and extraction examples for firsthand, negated and ambiguous reports. Use the A2 resolver for each quoted assertion, leave absent actors unknown and test that claims unsupported by context stay unverified. No B1 code is needed for those examples. Review B's actual handoff before any integration.
+**Handoff to A3.** Use the A2 resolver for each quoted assertion, leave absent actors unknown and test that claims unsupported by context stay unverified.
 
 | Offline checks on Windows, Node 24.24.0 and npm 11.21.3 | Result |
 | --- | --- |
