@@ -1,5 +1,48 @@
 # Developer B · platform handoff
 
+## B4 · bounded provider execution · 28 December 2026 IST
+
+**Complete offline.** Local branch `feat/beacon-platform` at `4a9d4730c5a38c77833df6169a2a532dcd120783`. Review branch `feat/Siddhu` starts at the same commit, already merged through [PR #1](https://github.com/Sidd7arth/Beacon/pull/1). Read the [B4 plan](https://github.com/Sidd7arth/Beacon/blob/78a46d406e186b25169c2772a2989a61ec5f40fd/docs/beacon/DEVELOPER_B_PLAN.md#b4) at `origin/feat/Sanjay` without merging or switching branches. B1 and B3 are present and all 144 platform tests passed before changes. Scope is [execution](../../src/providers/execution/index.ts), [fixtures](../../tests/unit/platform/execution.test.ts) and this handoff. R2.5 and live model approval remain open.
+
+### Private execution contract v1
+
+Call `execute(task, ports)` with a synthetic task, an injected clock, abortable delay, jitter offset, fake transport, current rights reader, attempt journal, separate response cache and optional cancellation signal. The [first test](../../tests/unit/platform/execution.test.ts) supplies the full fixture. The trusted reader supplies current mode, assignments, ordered B1 inputs, synthetic revisions and policy/configuration revisions independently of the response. Pass the same maps on replay. Each stage ID represents a unique stage run. The caller supplies its original start time, prior attempt count and remaining allowance.
+
+For example, `stage-1` and `req-1` pin `extraction-v1`, hosted `demo/extractor` version `v1`, `rev-demo-01` with its fixture fingerprint and text, and revisions `p1` and `c1`. The response cites `We` at UTF-16 range [0, 2). B3 returns a synthetic request proposal. B1 checks routes and validates ordered `embedding-v1` batches. The work key covers the stage and parsed request, excluding trace and changing limits. Attempt IDs append the stage ordinal. Replays revalidate the current snapshot and cached body. The journal contains identifiers, zero reservations, durations, outcomes and usage, with unknown usage kept as `null`. Transport status and repair eligibility come from the injected adapter, never from generated text.
+
+| Fixture | Fake calls | Observed outcome |
+| --- | ---: | --- |
+| Denied hosted transfer | 0 | `transfer_denied`, empty journal |
+| Missing credentials or unknown/positive cost | 0 | `credentials_missing` or `budget_blocked` |
+| Two prior attempts, one remaining | 1 | Final result accepted, one settlement. Eligible replay uses zero calls. Withdrawal blocks replay |
+| Hybrid stage | 2 | Local embedding followed by hosted inference, separate keys |
+| Two safe transient failures, quota reset and jitter | 3 | Attempts start at 0, 7,000 and 37,500 simulated ms. Three distinct IDs, three settlements |
+| Exhausted retries | 3 | `budget_blocked` after 35 simulated seconds. Prior attempts reduce this count |
+| Retry hint at stage cutoff | 1 | Pending timeout with no additional wait |
+| Hung call, cancellation or ambiguous completion | 1 | Pending, no blind replay. Late success cannot write cache or settle again |
+| Repeated repairable malformed proposal | 2 | One repair, then `invalid_proposal` |
+| In-flight withdrawal or changed loaded version | 1 | `withdrawn` or `model_changed`, no cached result |
+
+Applied the earliest caller, 180 s stage and 60 s call deadline. Enforced at most three attempts per stage, 4,096 generated tokens and 2 MiB decoded UTF-8 per call, with tighter caller limits. Retry delays use 5 s and 30 s bases with injected jitter up to 20% and later retry/quota hints. Unknown usage stays unknown. These are simulated controls. A real adapter must enforce token and byte limits during generation and reading.
+
+### Verification · Windows, Node 24.24.0, npm 11.21.3 offline
+
+| Command | Result on 28 December 2026 IST |
+| --- | --- |
+| `npm exec --offline -- vitest run tests/unit/platform/execution.test.ts` | 67/67 passed |
+| `npm exec --offline -- vitest run tests/unit/platform` | 211/211 passed, including B4 |
+| `npm run test:unit` | 227/227 passed, including platform tests |
+| `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` | Both TypeScript targets, lint, formatting and worker/web builds passed |
+| `git diff --check`, new-file whitespace, links, example parsing, limited secret-pattern and runtime import checks | Passed |
+
+The initial denied-transfer test failed before the module existed. Fixed TypeScript narrowing and two regression tests covering replay of a depleted budget and mutation of returned usage. No live provider, source, database, Docker, browser or joint evaluation tests ran under this offline assignment. No runtime imports, new dependencies or shared changes. Existing untracked live test excluded.
+
+**For A** — record partial R3.4 fixture evidence only. Retain A09 and zero spend. At joint review, replay the B3 proposal through A2/A3 including an incorrect semantic label, and compare B2 with A4 on duplicates, conflicting jobs and independent accounts. Verify revocation during dispatch and before replay. R2.5, processing permissions, approved model routes, pgvector, durable deletion, persistent reservations and crash recovery remain separate.
+
+**Next task, only when requested** — B5. First write `tests/unit/platform/invalidation.test.ts` with a deliberately stale cached neighbor list returning withdrawn `rev-demo-02`. Reject that reuse before recomputation. No B5 changes here.
+
+---
+
 ## B3 · structured inference validation · 28 December 2026 IST
 
 **Complete offline and ready for review in [PR #1](https://github.com/Sidd7arth/Beacon/pull/1).** Branch `feat/beacon-platform`, base `4530adc2b8f4ead4e13dd418dd74603508afaced`. Fetched the [B3 plan](https://github.com/Sidd7arth/Beacon/blob/ad1e32e51776c1bd6898d276d22ae8315c782a35/docs/beacon/DEVELOPER_B_PLAN.md#b3) from `origin/feat/Sanjay` at `ad1e32e51776c1bd6898d276d22ae8315c782a35` without merging or switching branches. Changes are the [validator](../../src/providers/inference/index.ts), [fixture tests](../../tests/unit/platform/inference.test.ts) and this handoff. B1 and B2 already met the offline plan. Their implementations and tests are unchanged. The pre-existing untracked live test remains separate.
