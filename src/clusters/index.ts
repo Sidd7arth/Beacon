@@ -10,7 +10,7 @@ import {
   type Statement,
 } from "./statements.ts";
 
-const version = "offline-clusters-v1";
+const version = "offline-clusters-v2";
 const review = { operationId: id, reviewerRef: id, reason: id };
 const actionSchema = z.discriminatedUnion("type", [
   z.strictObject({

@@ -24,11 +24,48 @@ After receiving B's changes and handoff, compare the actual changed paths, resol
 
 ## Progress · A writes here
 
+### A3 and A4 · offline revision 2
+
+2026-12-28 IST · `feat/Sanjay` · A6 published at `ad1e32e`. Revision 2 completed on that base. [Individual assignments through R9](PARALLEL_WORK.md#individual-assignments-through-r9) pair A7–A42 with B7–B42 across the 36 remaining acceptance checks. B’s handoff on `feat/beacon-platform` at `4a9d473` reports B1–B3 complete offline. B4 is next in the [offline platform plan](DEVELOPER_B_PLAN.md#b4). No change to B’s files.
+
+**Resume point.** Start with A-side compatibility fixtures using B3’s published synthetic example. Pass only `result.proposal` to A3’s `verifyProblemProposal` with the current A2 snapshot. Check the original spans, a job mislabeled as actor, stale fingerprints and withdrawal. Then compare B2’s neighbor IDs with A4’s handling of conflicting jobs and A1’s repeated incidents. Joint execution against B’s code remains unverified. A7 can prepare the R2.5 reconciliation checklist while B continues offline. Live collection requires scoped approval. Do not advance R3 on fixture results.
+
+**Changes and compatibility**
+
+- [A3 rules](../../src/intelligence/extraction/rules.ts) and [extraction](../../src/intelligence/extraction/index.ts) now use `offline-english-v2`. A direct inability with a stated cause can cite a limited set of internal actors such as “our crew” and “our technicians”. This is a fixture interpretation. It establishes no real buyer identity. The parser separates explicitly linked consequences from causes, retaining normalized and original ranges. Ambiguous consequences and mixed speakers stay under review.
+- [A4 comparison](../../src/clusters/statements.ts) and [revision replay](../../src/clusters/index.ts) now use `offline-clusters-v2`. The matching rules cover consignment/shipment wording for tracking, tracing and locating, and offline/disconnected states for the same supported device. They preserve the action, number, segment, subject and evidence. Reviewed aliases take precedence. Different named roles require review. No automatic merge or payment inference.
+- **Replay impact.** V1 parent IDs and dependent draft revisions change. Rebuild from current permitted inputs and reconcile old actions against the new suggestions. A stale parent must fail. Retire old draft revisions before reusing work. A2 fingerprints, A3 proposal fields and B’s provider contracts are unchanged.
+
+**Offline evaluation.** Run `node tests/unit/product/evaluation/report.ts` on Node 24. The [report](../../tests/unit/product/evaluation/report.ts) exposes the original `freight-v1` regression and the separate `operations-v1` results. [New labels](../../tests/unit/product/evaluation/operations.ts) cover ten English reports and eleven pairs, 32 texts in total. They were fixed and run on v1 before the rule changes. Both label digests are pinned. These targeted synthetic examples were visible during development. Use fresh blinded examples for independent estimates.
+
+| Positive outcomes | Freight v1 → v2 rules | Operations v1 → v2 rules |
+| --- | --- | --- |
+| Firsthand English classification | 5/6 → 6/6 | 1/5 → 4/5 |
+| Exact extraction including all expected fields | 4/6 → 6/6 | 0/5 → 4/5 |
+| Correct link suggestions | 5/8 → 8/8 | 0/5 → 4/5 |
+| Initial research after simulated review | 2/5 → 5/5 | 0/4 → 3/4 |
+
+V2 produced zero false suggestions on the labeled pairs. One freight pair and two operations pairs stayed under review. The English route still abstains on both Spanish probes. In the new set, `studio` uses an unfamiliar actor (“our illustrators”) and `unseen` uses “show” versus “display” for timetables. The first stayed under review and the second missed both a link and a research intent. Keep these limitations visible. A small sample cannot establish production accuracy.
+
+**Checks on Windows, Node 24.24.0 and npm 11.21.3 offline**
+
+| Check | Result |
+| --- | --- |
+| `vitest run tests/unit/product/phrasing tests/unit/product/evaluation` | 65 passed across [targeted tests](../../tests/unit/product/phrasing.test.ts) and [evaluation](../../tests/unit/product/evaluation/evaluation.test.ts). Includes exact citations, role conflicts, replay, split and removal |
+| Additional in-memory exercise | Five extraction cases and 300 action/device combinations passed. No automatic merges |
+| `npm exec --offline -- vitest run tests/unit/product` and `npm run test:unit` | 209 product and 220 total unit tests passed. Counts overlap |
+| `npm run typecheck`, `npm run lint`, `npm run build` | Passed for web and worker targets |
+| `npm run format:check` | Failed on the same 46 unchanged CRLF files. Changed TypeScript passed default Prettier. Project paths passed with `--end-of-line auto` |
+| Plan checks | Matched all 36 remaining requirement IDs to the product requirements, roadmaps and validation matrix. Verified both assignments per row and local links |
+| Integration, database, browser, provider and live checks | Unrun. These changes exercise offline functions and documentation only |
+
+**For integration.** Add partial R3.1–R3.3 and R3.5 synthetic evidence to validation. Retain the original A6 measurements below for comparison. Keep R2.5 blocked and R3 unaccepted in status, index and roadmaps. No new processor, policy change or approval. Permissions, pgvector, model evaluation and durable withdrawal remain open.
+
 ### A6 · offline pipeline evaluation
 
 2026-12-28 IST · `feat/Sanjay` · A5 pushed and verified at `5a2eb88`. A6 completed locally on that base. See [frozen labels](../../tests/unit/product/evaluation/fixtures.ts), [JSON report generator](../../tests/unit/product/evaluation/report.ts) and [regression tests](../../tests/unit/product/evaluation/evaluation.test.ts). No runtime or shared configuration changes.
 
-**Resume point.** Stop after A6. If further offline work is requested, start with A3's handling of explicit actors outside “I/we” and separating a consequence from its cause. Develop on new examples. Keep `freight-v1` as a regression baseline, document any route and result changes and reserve fresh unseen cases for remeasurement. Keep A4 merges under review. Do not begin R4 or enable providers.
+**Historical baseline.** The A3/A4 follow-up above addresses the recorded misses. The table below describes the v1 rules at `ad1e32e`. Running the current report measures v2.
 
 **Reproduce.** On Node 24 run `node tests/unit/product/evaluation/report.ts` from the repo root for the measured JSON, then `npm exec --offline -- vitest run tests/unit/product/evaluation`. There is no `test:evaluation` npm script yet. The fixture file was frozen before evaluation (Git blob `cfd7c10`). Tests pin the label digest and check for repeated full texts against the existing top-level A1–A5 product tests. The author knew the grammar. These small synthetic cases give no estimate of deployed model quality or real customer demand.
 

@@ -84,7 +84,7 @@ function analyze(
     ...identity,
     kind: evidence.kind,
     normalizerVersion: evidence.version,
-    routeRevision: "offline-english-v1" as const,
+    routeRevision: "offline-english-v2" as const,
     ...decision,
     state: partial ? ("review" as const) : decision.state,
     reason: partial ? ("incomplete_proposal" as const) : decision.reason,

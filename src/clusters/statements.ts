@@ -25,7 +25,23 @@ type Analysis = ReturnType<typeof extractProblem>;
 // reduce a job to a product keyword or infer a new alias from membership.
 export const equivalents = z.array(z.array(id).min(2).max(16)).max(64);
 
-function phraseIndex(groups: string[][]) {
+// Narrow whole-phrase equivalents for suggestions. Preserve action,
+// number, device and qualifiers. Never replace words inside arbitrary text.
+function jobVariant(phrase: string) {
+  return phrase.replace(
+    /^(track|trace|locate) consignment(s?)$/,
+    "$1 shipment$2",
+  );
+}
+
+function barrierVariant(phrase: string) {
+  return phrase.replace(
+    /^(the (?:label printer|printer|scanner|router|terminal)) is disconnected$/,
+    "$1 is offline",
+  );
+}
+
+function phraseIndex(groups: string[][], variant: (phrase: string) => string) {
   const index = new Map<string, string>();
   const key = (phrase: string) => phrase.normalize("NFC").toLowerCase();
   for (const group of groups) {
@@ -35,7 +51,14 @@ function phraseIndex(groups: string[][]) {
       index.set(phrase, phrases[0]);
     }
   }
-  return (phrase: string) => index.get(key(phrase)) ?? key(phrase);
+  return (phrase: string) => {
+    const literal = key(phrase);
+    const reviewed = index.get(literal);
+    if (reviewed) return reviewed;
+    const alternative = variant(literal);
+    // Do not silently extend a reviewed group through a built-in alias.
+    return index.has(alternative) ? literal : alternative;
+  };
 }
 
 export type Statement = {
@@ -66,8 +89,8 @@ export function prepare(
   jobs: string[][],
   barriers: string[][],
 ) {
-  const jobKey = phraseIndex(jobs);
-  const barrierKey = phraseIndex(barriers);
+  const jobKey = phraseIndex(jobs, jobVariant);
+  const barrierKey = phraseIndex(barriers, barrierVariant);
   const held = new Map<string, Hold>();
   const unique = new Map<string, Report>();
   for (const row of reports) {
@@ -151,6 +174,10 @@ export function compare(a: Statement, b: Statement) {
     return { decision: "separate", reason: "different_segment" } as const;
   if (a.job !== b.job)
     return { decision: "separate", reason: "different_job" } as const;
+  const left = a.evidence.fields.actor?.normalized.quote.toLowerCase();
+  const right = b.evidence.fields.actor?.normalized.quote.toLowerCase();
+  if (left?.startsWith("our ") && right?.startsWith("our ") && left !== right)
+    return { decision: "review", reason: "different_actor" } as const;
   if (a.evidence.signal !== b.evidence.signal || a.context !== b.context)
     return { decision: "review", reason: "different_context" } as const;
   if (!a.barrier || !b.barrier)

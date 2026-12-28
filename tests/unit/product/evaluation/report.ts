@@ -5,6 +5,19 @@ import { extractProblem } from "../../../../src/intelligence/extraction/index.ts
 import { fields } from "../../../../src/intelligence/extraction/rules.ts";
 import { normalizeEvidence } from "../../../../src/intelligence/normalization/index.ts";
 import { dataset, examples, pairs, strategic } from "./fixtures.ts";
+import { comparisons, reports } from "./operations.ts";
+
+const operationsDataset = "operations-v1";
+// Namespace IDs before mixing the two test sets. Labels such as "direction"
+// may legitimately describe different reports in different evaluations.
+export const allExamples = [
+  ...examples.map((row) => ({ ...row, suite: dataset })),
+  ...reports.map((row) => ({ ...row, suite: operationsDataset })),
+];
+export const allPairs = [
+  ...pairs.map((row) => ({ ...row, suite: dataset })),
+  ...comparisons.map((row) => ({ ...row, suite: operationsDataset })),
+];
 
 type Observation = {
   id: string;
@@ -48,11 +61,11 @@ export function measure(rows: Observation[]) {
   };
 }
 
-export function classifyExample(example: (typeof examples)[number]) {
+export function classifyExample(example: (typeof allExamples)[number]) {
   const { id, text, format = "plain" } = example;
   const input = {
     kind: "synthetic",
-    revisionId: dataset + "-" + id,
+    revisionId: example.suite + "-" + id,
     format,
     text,
     withdrawn: false,
@@ -76,10 +89,13 @@ export function classifyExample(example: (typeof examples)[number]) {
   return result;
 }
 
-function extractionReport(language: (typeof examples)[number]["language"]) {
+function extractionReport(
+  language: (typeof examples)[number]["language"],
+  suite: string = dataset,
+) {
   const errors: { id: string; mismatches: string[] }[] = [];
-  const rows = examples
-    .filter((row) => row.language === language)
+  const rows = allExamples
+    .filter((row) => row.suite === suite && row.language === language)
     .map((row) => {
       const { id, target } = row;
       const result = classifyExample(row);
@@ -104,9 +120,9 @@ function extractionReport(language: (typeof examples)[number]["language"]) {
   };
 }
 
-function report(id: string, text: string) {
+function report(suite: string, id: string, text: string) {
   return {
-    revisionId: dataset + "-" + id,
+    revisionId: suite + "-" + id,
     text,
     format: "plain",
     withdrawn: false,
@@ -121,13 +137,14 @@ function report(id: string, text: string) {
 // Exercise every suggestion through the real review API, without giving
 // the fixture labels to the reviewer or supplying any phrase equivalences.
 export function reviewPair({
+  suite,
   id,
   left,
   right,
   provenance,
-}: (typeof pairs)[number]) {
-  const a = report(id + "-a", left);
-  const b = report(id + "-b", right);
+}: (typeof allPairs)[number]) {
+  const a = report(suite, id + "-a", left);
+  const b = report(suite, id + "-b", right);
   const reports = [
     a,
     {
@@ -169,7 +186,7 @@ export function reviewPair({
 
 export function strategicCase() {
   const row = {
-    ...report("strategic", strategic.text),
+    ...report(dataset, "strategic", strategic.text),
     originalPlatform: "yc_rfs",
   };
   const { revisionId, text, format, withdrawn } = row;
@@ -207,10 +224,40 @@ export function strategicCase() {
   return { pending, reviewed, removed };
 }
 
+function evaluatePairs(suite: string) {
+  const trials = allPairs
+    .filter((pair) => pair.suite === suite)
+    .map((pair) => ({ pair, ...reviewPair(pair) }));
+  return {
+    links: measure(
+      trials.map(({ pair, decision }) => ({
+        id: pair.id,
+        expected: pair.link,
+        actual:
+          decision === "review" || decision === "held"
+            ? null
+            : decision === "suggest",
+      })),
+    ),
+    heldBeforeComparison: trials
+      .filter((t) => t.decision === "held")
+      .map((t) => t.pair.id),
+    research: measure(
+      trials.map(({ pair, result }) => ({
+        id: pair.id,
+        expected: pair.research,
+        actual: result.initialResearch.length > 0,
+      })),
+    ),
+  };
+}
+
 export function evaluate() {
-  const trials = pairs.map((pair) => ({ pair, ...reviewPair(pair) }));
-  const evidence = classifyExample(examples[0]);
-  const { clusterVersion, routeRevision } = trials[0].result;
+  const evidence = classifyExample(allExamples[0]);
+  const { clusterVersion, routeRevision } = formCandidates({
+    kind: "synthetic",
+    reports: [],
+  });
   const { pending, reviewed, removed } = strategicCase();
   return {
     dataset,
@@ -222,28 +269,15 @@ export function evaluate() {
       clustering: clusterVersion,
       candidates: routeRevision,
     },
+    operations: {
+      dataset: operationsDataset,
+      language: "en",
+      extraction: extractionReport("en", operationsDataset),
+      ...evaluatePairs(operationsDataset),
+    },
     extraction: { en: extractionReport("en"), es: extractionReport("es") },
     en: {
-      links: measure(
-        trials.map(({ pair, decision }) => ({
-          id: pair.id,
-          expected: pair.link,
-          actual:
-            decision === "review" || decision === "held"
-              ? null
-              : decision === "suggest",
-        })),
-      ),
-      heldBeforeComparison: trials
-        .filter((t) => t.decision === "held")
-        .map((t) => t.pair.id),
-      research: measure(
-        trials.map(({ pair, result }) => ({
-          id: pair.id,
-          expected: pair.research,
-          actual: result.initialResearch.length > 0,
-        })),
-      ),
+      ...evaluatePairs(dataset),
       strategic: {
         support: reviewed.strategicLeads[0].supportingRevisionIds.length,
         researchBeforeReview: pending.initialResearch.length > 0,

@@ -5,7 +5,10 @@ import { clusterProblems } from "../../../../src/clusters/index.ts";
 import { formCandidates } from "../../../../src/intelligence/candidates/index.ts";
 import { normalizeEvidence } from "../../../../src/intelligence/normalization/index.ts";
 import { dataset, examples, pairs, strategic } from "./fixtures.ts";
+import { reports, comparisons } from "./operations.ts";
 import {
+  allExamples,
+  allPairs,
   classifyExample,
   evaluate,
   measure,
@@ -15,13 +18,18 @@ import {
 
 const baseline = evaluate();
 
-test("freight-v1 labels are frozen and full texts are separate from A1–A5 examples", () => {
+test("both label sets are frozen and full texts are separate from development examples", () => {
   const digest = createHash("sha256")
     .update(JSON.stringify([dataset, examples, pairs, strategic]))
     .digest("hex");
   expect(digest).toBe(
     "ca7e4e785921910faa29c885464f7aa1e2d3870f66995e564018f347f1b82df6",
   );
+  expect(
+    createHash("sha256")
+      .update(JSON.stringify([reports, comparisons]))
+      .digest("hex"),
+  ).toBe("ded7dc9ae325f94eca8f7b30b8c88b386c4ce9bd759ec98c7ceef59cd414cf23");
   const directory = new URL("../", import.meta.url);
   const plain = (text: string) =>
     text
@@ -34,8 +42,8 @@ test("freight-v1 labels are frozen and full texts are separate from A1–A5 exam
     .map((name) => plain(readFileSync(new URL(name, directory), "utf8")));
   expect(prior.length).toBeGreaterThan(0);
   const texts = [
-    ...examples.map((row) => row.text),
-    ...pairs.flatMap((pair) => [pair.left, pair.right]),
+    ...allExamples.map((row) => row.text),
+    ...allPairs.flatMap((pair) => [pair.left, pair.right]),
     strategic.text,
   ].map(plain);
   expect(new Set(texts).size).toBe(texts.length);
@@ -54,8 +62,8 @@ test("the report is deterministic, versioned and contains no source excerpts", (
     provider: null,
     routes: {
       normalization: "synthetic-text-v1",
-      extraction: "offline-english-v1",
-      clustering: "offline-clusters-v1",
+      extraction: "offline-english-v2",
+      clustering: "offline-clusters-v2",
       candidates: "offline-candidates-v1",
     },
   });
@@ -94,23 +102,17 @@ test("English classification counts separately from exact signal and field extra
     classification: {
       sample: 13,
       positives: 6,
-      tp: 5,
+      tp: 6,
       fp: 0,
       tn: 3,
       fn: 0,
       precision: 1,
-      recall: 5 / 6,
-      abstentions: [
-        "freeform",
-        "indirect",
-        "ambiguous",
-        "actorless",
-        "hostile",
-      ],
-      missed: ["freeform"],
+      recall: 1,
+      abstentions: ["indirect", "ambiguous", "actorless", "hostile"],
+      missed: [],
     },
-    exactExtractions: 4,
-    errors: [{ id: "compound", mismatches: ["barrier", "consequence"] }],
+    exactExtractions: 6,
+    errors: [],
   });
 });
 
@@ -124,7 +126,7 @@ test("the English route abstains on both Spanish probes", () => {
   });
 });
 
-test.each(examples.filter((row) => !row.target))(
+test.each(allExamples.filter((row) => !row.target))(
   "no negative or hostile report enters a cluster ($id)",
   (row) => {
     const evidence = classifyExample(row);
@@ -151,37 +153,73 @@ test.each(examples.filter((row) => !row.target))(
   },
 );
 
-test("missed links distinguish explicit separation, missing statements and insufficient context", () => {
+test("freight regressions retain uncertain pairs for review and recover supported matches", () => {
   expect(baseline.en.links).toMatchObject({
     sample: 12,
     positives: 8,
     ambiguous: 1,
-    tp: 5,
+    tp: 8,
     fp: 0,
     tn: 3,
-    fn: 2,
+    fn: 0,
     precision: 1,
-    recall: 5 / 8,
-    abstentions: ["upstream", "unclear"],
-    missed: ["synonym", "paraphrase", "upstream"],
+    recall: 1,
+    abstentions: ["unclear"],
+    missed: [],
     ambiguousDecisions: [],
   });
-  expect(baseline.en.heldBeforeComparison).toEqual(["upstream"]);
+  expect(baseline.en.heldBeforeComparison).toEqual([]);
   expect(baseline.en.research).toMatchObject({
     sample: 12,
     positives: 5,
-    tp: 2,
+    tp: 5,
     fp: 0,
     tn: 7,
-    fn: 3,
+    fn: 0,
     precision: 1,
-    recall: 2 / 5,
-    missed: ["synonym", "paraphrase", "upstream"],
+    recall: 1,
+    missed: [],
   });
 });
 
-test.each(pairs)(
-  "reviewed membership, provenance and replay for $id",
+test("operations reports the remaining role and verb misses separately", () => {
+  expect(baseline.operations).toMatchObject({
+    extraction: {
+      classification: {
+        sample: 10,
+        tp: 4,
+        fp: 0,
+        recall: 4 / 5,
+        missed: ["studio"],
+      },
+      exactExtractions: 4,
+      errors: [],
+    },
+    links: {
+      sample: 11,
+      tp: 4,
+      fp: 0,
+      tn: 4,
+      fn: 1,
+      recall: 4 / 5,
+      ambiguousDecisions: [],
+      abstentions: ["roles", "thin"],
+      missed: ["unseen"],
+    },
+    research: {
+      sample: 11,
+      tp: 3,
+      fp: 0,
+      tn: 7,
+      fn: 1,
+      recall: 3 / 4,
+      missed: ["unseen"],
+    },
+  });
+});
+
+test.each(allPairs)(
+  "reviewed membership, provenance and replay for $suite/$id",
   (pair) => {
     const { reviewed, decision, result } = reviewPair(pair);
     const snapshot = clusterProblems(reviewed);
@@ -216,7 +254,7 @@ test.each(pairs)(
   },
 );
 
-test.each(pairs.filter(({ id }) => id === "lock" || id === "scanner"))(
+test.each(allPairs.filter((pair) => pair.research && pair.id !== "unseen"))(
   "recheck citations, copy handling, split and withdrawal on each draft ($id)",
   (pair) => {
     const { reviewed, result } = reviewPair(pair);

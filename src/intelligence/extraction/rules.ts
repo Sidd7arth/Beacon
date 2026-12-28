@@ -46,7 +46,9 @@ type Decision = {
 const primary: [Signal, RegExp][] = [
   [
     "pain",
-    /^(?<actor>I|we) (?:cannot|can['’]t|struggle to) (?<job>.+?) because (?<barrier>.+)$/di,
+    // Only direct, internal actors with a stated cause. "Our customers"
+    // and quoted or attributed reports cannot establish firsthand pain.
+    /^(?<actor>I|we|our (?:(?:(?:support|maintenance|operations|sales|warehouse) )?team|crew|staff|dispatchers|drivers|operators|technicians)) (?:cannot|can['’]t|struggle to|(?:am|is|are) unable to) (?<job>.+?) because (?<barrier>.+)$/di,
   ],
   [
     "pain",
@@ -76,8 +78,10 @@ const primary: [Signal, RegExp][] = [
   ["comparison", /^(?<actor>I|we) compared .+? (?:with|to) .+$/di],
 ];
 
+const consequencePattern =
+  /^(?<consequence>(?:this|it|that) (?:costs|delays|blocks|takes|prevents) .+)$/di;
 const followups = [
-  /^(?<consequence>(?:this|it|that) (?:costs|delays|blocks|takes|prevents) .+)$/di,
+  consequencePattern,
   /^(?<workaround>(?<speaker>I|we) (?:use|run|maintain) .+ instead)$/di,
   // Require an explicit link to the current problem. Preserve "would pay".
   /^(?<buyingStatement>(?<speaker>I|we)(?: pay| would pay|['’](?:m|re) (?:already )?paying) [£€$₹]\d+(?:\.\d{1,2})?(?:\/(?:month|year|week))? for (?:this|a workaround for this|(?:software|a tool) that (?<barrier>doesn['’]t solve this|does not solve this)))$/di,
@@ -147,7 +151,7 @@ export function classify(text: string): Decision {
   const [first, ...rest] = text.replace(/[.!]$/, "").split(/[.!] /);
   if (
     rest.length > 3 ||
-    /,|\b(?:but|however|unless|except|if|actually|correction|instead of|whether|and (?:they|he|she|we|I))\b/i.test(
+    /,|\b(?:but|however|unless|except|if|actually|correction|instead of|whether|and (?:they|he|she|we|I|our))\b/i.test(
       text,
     )
   )
@@ -174,7 +178,7 @@ export function classify(text: string): Decision {
     /\b(?:not|never|no|without|false|fixed|resolved|denied)\b|n['’]t\b/i.test(
       text
         .replace(
-          /^(?:I|we) (?:can['’]t|have no way to|(?:do not|don['’]t) know how to) /i,
+          /^(?:I|we|our (?:\p{L}+ )?\p{L}+) (?:can['’]t|have no way to|(?:do not|don['’]t) know how to) /iu,
           "",
         )
         .replace(/ that (?:doesn['’]t|does not) solve this[.!]?$/i, ""),
@@ -193,6 +197,24 @@ export function classify(text: string): Decision {
   }
   if (signal === "unknown") return { ...uncertain, reason: "unrecognized" };
   const actor = ranges.actor && text.slice(...ranges.actor).toLowerCase();
+  // Split an explicitly linked consequence only inside a distinct cause.
+  // The spans still refer to the normalized source, including any markup map.
+  if (ranges.barrier && ranges.job && ranges.barrier[0] >= ranges.job[1]) {
+    const [start, end] = ranges.barrier;
+    const cause = text.slice(start, end);
+    const parts = cause.split(/ and (?=(?:this|that|it) )/i);
+    if (parts.length > 1) {
+      const consequence = consequencePattern.exec(parts[1]);
+      const stop = start + parts[0].length;
+      if (
+        parts.length !== 2 ||
+        !consequence ||
+        !capture(ranges, consequence, stop + " and ".length)
+      )
+        return uncertain;
+      ranges.barrier = [start, stop];
+    }
+  }
   let offset = first.length + 2;
   for (const sentence of rest) {
     const match = followups
