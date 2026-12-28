@@ -167,7 +167,12 @@ async function reserve(
     const from =
       samePolicy && s.window_start !== null
         ? Number(s.window_start)
-        : Math.max(through - 86400, (completed ?? through - 3600) - 300);
+        : Math.max(
+            through - 86400,
+            completed === null
+              ? through - (connector.initialWindowSeconds ?? 3900)
+              : completed - 300,
+          );
     if (!samePolicy || s.window_end === null) {
       await client.query(
         `update beacon.source set window_start=$2, window_end=$3,cursor=1,window_policy=$4,
@@ -193,13 +198,14 @@ async function reserve(
             `select i.id,i.native_id from beacon.source_item i
    where i.source_id=$1 and i.policy_revision=$2 and i.namespace=$4 and exists
      (select 1 from beacon.source_evidence e where e.item_id=i.id and e.expires_at>$3 and e.live=$5)
-   order by i.last_checked,i.id limit 30`,
+   order by i.last_checked,i.id limit $6`,
             [
               s.id,
               s.revision,
               now,
               connector.namespace,
               connector.kind === "live",
+              connector.recheckLimit ?? 30,
             ],
           )
         ).rows;
