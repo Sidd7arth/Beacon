@@ -2,7 +2,7 @@
 
 [Shared plan and file ownership](PARALLEL_WORK.md) · [Friend's progress](HANDOFF_FRIEND.md) · [Status](STATUS.md) · [Blockers](BLOCKERS.md)
 
-You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 through A4 are complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
+You own problem analysis, market and commercial reasoning, selection, report content, dashboard and overall integration. Your friend owns adapters, worker, storage and operations. **A1 through A5 are complete offline.** Resume from [progress](#progress--a-writes-here) before requesting more work.
 
 ## Original A1 prompt · completed
 
@@ -24,11 +24,37 @@ After receiving B's changes and handoff, compare the actual changed paths, resol
 
 ## Progress · A writes here
 
+### A5 · candidate formation and initial research
+
+2026-12-28 IST · `feat/Sanjay` · A4 pushed and verified at `691f747`. A5 completed locally on that base. See [candidate formation](../../src/intelligence/candidates/index.ts), [cluster fixtures](../../tests/unit/product/candidates.test.ts) and [strategic fixtures](../../tests/unit/product/candidates.strategic.test.ts).
+
+**Resume point.** Stop after A5. Proposed A6, if requested, is an offline evaluation of the A1–A5 pipeline. First freeze disjoint synthetic labels and expected outcomes, separate from development cases. Measure false merges, missed matches, extraction errors, research eligibility, abstentions, precision and recall by route and language. Include hostile input, repeated incidents, strategic leads and removal. Keep model quality unmeasured until an approved model can be evaluated.
+
+**Offline contract for integration.** `formCandidates(batch, { strategicReviews, previousRevisions })` replays a complete A4 synthetic batch. Both options default to empty arrays. Route `offline-candidates-v1` uses fixed English templates. Treat all source text and interpolated strings as untrusted data.
+
+- A reviewed cluster needs two independent A1 accounts to produce a draft. The invoice export pair `rev-demo-01` and `rev-demo-02` yields one draft. A second pair sharing an incident stays in `pendingClusters` with exclusion reasons. One platform can prompt initial research while the second platform remains missing. The purchase statement in the example is a quote only. Qualification still requires independent customer demand on two permitted platforms and credible evidence of spend or willingness to pay.
+- Follow `candidateRevision` to `clusterRevision` and `supportingStatements[].evidence.fields` for exact normalized and original spans. The proposed recovery step and questions are hypotheses. Confidence is unmeasured. The local candidate ID uses segment and first sorted cluster member. Removing that member can change the ID. Use `clusterInvalidations` to follow A4 successors. Durable aliases remain open.
+- YC references stay in `strategicLeads` with zero demand votes. To ask a specific question, supply a reviewed A2 span with `revisionId`, `fingerprint`, `start`, `end`, `quote` and a `focus` of `problem_frequency` or `existing_workaround`. A5 checks the span and relies on the fixture reviewer for relevance. No question leaves the lead pending. A stale citation fails closed.
+- Pass `currentRevisions` back as `previousRevisions` for the same complete snapshot scope. A partial batch would retire omitted drafts. Discard `invalidatedRevisions` and their dependent work before processing new `initialResearch` entries keyed by candidate revision. Unchanged drafts produce no repeat work. A split, correction or withdrawal rebuilds only eligible successors for research. A stale A4 action log must be reconciled before reuse. These are in-memory results only. No queue, deletion from storage, scoring or publication occurs.
+
+**Verification on Windows with Node 24.24.0 and npm 11.21.3 offline**
+
+| Check | Observed result |
+| --- | --- |
+| `vitest run tests/unit/product/candidates` | 25 passed across 14 cluster and 11 strategic cases |
+| Additional in-memory Node exercise | 128 reports produced 64 drafts. Nine withdrawal replays with reversed input and duplicate actions invalidated exactly the affected drafts |
+| `npm exec --offline -- vitest run tests/unit/product` and `npm run test:unit` | 144 product tests and 155 total unit tests passed |
+| `npm run typecheck`, `npm run lint`, `npm run build` | Passed, including both compilation targets and the production web build |
+| `npm run format:check` | Failed on the same 46 unchanged CRLF files. Default Prettier passed on A5 files. Project paths passed with `--end-of-line auto` |
+| Database, browser, model and live checks | Not run. A5 is isolated from runtime and provider code. No separate `test:evaluation` script is defined |
+
+**For integration.** Keep R2.5 blocked and R3 unaccepted in status, index and roadmap. Record partial synthetic R3.5 traceability and withdrawal evidence in validation. No policy decision changed. Authorized source processing, a configured model, persistence, real queue cancellation and reprocessing, and measured quality remain open. Coordinate those contracts with B before integration.
+
 ### A4 · offline problem clustering
 
 2026-12-28 IST · `feat/Sanjay` · A3 pushed and verified at `5520f8c`. A4 completed locally on that base. See [statement preparation and comparison](../../src/clusters/statements.ts), [cluster lifecycle](../../src/clusters/index.ts), [development tests](../../tests/unit/product/clusters.test.ts) and [separate evaluation pairs](../../tests/unit/product/clusters.evaluation.test.ts).
 
-**Resume point.** Stop after A4. If A5 is requested, start with two reviewed synthetic clusters. Use one with independent accounts and one with a repeated incident. Bind candidate hypotheses and research questions to the exact cluster revision, preserve source citations and invalidate drafts on a split or withdrawal. Keep strategic leads separate. Do not treat a cluster as payment evidence or a qualified opportunity.
+**Follow-up.** A5 above covers candidate formation, eligibility for initial research and invalidation using these reviewed clusters.
 
 **Offline contract.** `clusterProblems({ kind: "synthetic", reports, actions })` replays one bounded batch. Each report contains A2's revision ID, format, text and withdrawal flag plus the reviewed segment ID, original platform, contributor and incident references and duplicate link. Use the exact names in [the fixture helper](../../tests/unit/product/clusters.test.ts). A3 re-extracts each eligible statement. Unknown segments, ambiguous copies, strategic references and unsupported extractions stay in `held` with reason codes.
 
